@@ -29,8 +29,8 @@ r AS (
       avg((payload->'dailyHeartRateVariability'->>'deepSleepRootMeanSquareOfSuccessiveDifferencesMilliseconds')::numeric) AS hrv_deep_sleep_ms,
       avg((payload->'dailyOxygenSaturation'->>'averagePercentage')::numeric)                     AS spo2_avg_pct,
       avg((payload->'dailyRespiratoryRate'->>'breathsPerMinute')::numeric)                       AS breaths_per_min,
-      avg((payload->'dailySleepTemperatureDerivations'->>'nightlyTemperatureCelsius')::numeric)  AS nightly_temp_c,
-      avg((payload->'dailySleepTemperatureDerivations'->>'baselineTemperatureCelsius')::numeric) AS baseline_temp_c,
+      avg(nullif((payload->'dailySleepTemperatureDerivations'->>'nightlyTemperatureCelsius')::numeric, 'NaN'))  AS nightly_temp_c,
+      avg(nullif((payload->'dailySleepTemperatureDerivations'->>'baselineTemperatureCelsius')::numeric, 'NaN')) AS baseline_temp_c,
       avg((payload->'dailyVo2Max'->>'vo2Max')::numeric)                                          AS vo2_max,
       avg((payload->'weight'->>'weightGrams')::numeric / 1000)                                   AS weight_kg
     FROM raw_points GROUP BY day

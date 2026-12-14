@@ -140,16 +140,30 @@ def list_filter(dtype, kind, start, end):
     return f'{field} >= "{lo}" AND {field} < "{hi}"'
 
 
+def local_date(ts, offset):
+    """Physical RFC-3339 time + UTC offset like '7200s' -> the user's local calendar date."""
+    if not ts:
+        return None
+    try:
+        t = dt.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+        secs = int(float(str(offset or "0s").rstrip("s")))
+        return (t + dt.timedelta(seconds=secs)).date()
+    except ValueError:
+        return None
+
+
 def point_day(dtype, kind, point, fallback):
     body = point.get(camel(dtype)) or {}
+    iv = body.get("interval") or {}
     if kind == "daily":
         d = to_date(body.get("date"))
-    elif kind == "sleep":
-        d = to_date((body.get("interval") or {}).get("civilEndTime", {}).get("date"))
+    elif kind == "sleep":  # sleep intervals carry no civil times: derive the wake-up date
+        d = to_date((iv.get("civilEndTime") or {}).get("date")) or local_date(iv.get("endTime"), iv.get("endUtcOffset"))
     elif kind == "session":
-        d = to_date((body.get("interval") or {}).get("civilStartTime", {}).get("date"))
+        d = to_date((iv.get("civilStartTime") or {}).get("date")) or local_date(iv.get("startTime"), iv.get("startUtcOffset"))
     else:
-        d = to_date((body.get("sampleTime") or {}).get("civilTime", {}).get("date"))
+        st = body.get("sampleTime") or {}
+        d = to_date((st.get("civilTime") or {}).get("date")) or local_date(st.get("physicalTime"), st.get("utcOffset"))
     return d or fallback
 
 
