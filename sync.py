@@ -59,7 +59,7 @@ ROLLUP_TYPES = {
     "heart-rate": 14,
     "calories-in-heart-rate-zone": 14,
 }
-HR_CHUNK_DAYS = 14
+HR_CHUNK_DAYS = 13  # 14-day API cap; a DST shift can push 14 civil days past 14x24h
 
 
 class AuthError(Exception):
